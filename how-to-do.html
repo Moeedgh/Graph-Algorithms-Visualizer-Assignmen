@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>راهنمای انجام تمرین الگوریتم‌های گراف (نسخه‌ی پایتون)</title>
+    <style>
+        /* Local Offline Fonts — Vazir (Persian) + Times (English) + Consolas (Code) */
+        @font-face {
+            font-family: "Vazir";
+            src: url("assets/fonts/Vazir.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "Vazir";
+            src: url("assets/fonts/Vazir-Medium.ttf") format("truetype");
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "Vazir";
+            src: url("assets/fonts/Vazir-Bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-page: #f3f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-code-inline: #eef2f7;
+            --border: #dde4ee;
+            --border-strong: #c3cfe0;
+
+            --text-main: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --navy: #0f2544;
+            --accent: #2563eb;
+            --accent-soft: #eff6ff;
+            --accent-border: #bfdbfe;
+
+            --warn-bg: #fff7ed;
+            --warn-border: #fb923c;
+            --warn-text: #9a3412;
+
+            --danger-bg: #fef2f2;
+            --danger-border: #f87171;
+            --danger-text: #991b1b;
+
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 6px 24px rgba(15, 37, 68, 0.07);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+            text-align: right;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: "Vazir", Tahoma, sans-serif;
+            font-size: 15px;
+            line-height: 1.95;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .en {
+            font-family: "Times New Roman", Times, serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline;
+            font-size: 1.04em;
+            letter-spacing: 0.01em;
+        }
+
+        code {
+            font-family: "Consolas", "Courier New", monospace;
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+            background: var(--bg-code-inline);
+            color: #0f2544;
+            border: 1px solid #e2e8f0;
+            padding: 0 6px;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-size: 0.87em;
+            line-height: 1.65;
+            vertical-align: baseline;
+        }
+
+        pre.code-block {
+            direction: ltr;
+            text-align: left;
+            unicode-bidi: isolate;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px 20px;
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            margin: 14px 0;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 13.5px;
+            line-height: 1.72;
+            border: 1px solid #333333;
+            break-inside: avoid;
+            page-break-inside: avoid;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        pre.code-block code {
+            background: transparent;
+            color: inherit;
+            border: none;
+            padding: 0;
+            margin: 0;
+            font-size: inherit;
+            line-height: inherit;
+            display: block;
+            text-align: left;
+            white-space: pre;
+        }
+
+        /* VS Code Dark+ style for Python snippets inside guide tables */
+        code.py-chip {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #333333;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            line-height: 1.55;
+            text-align: left;
+            white-space: nowrap;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Authentic VS Code Dark+ Python Token Colors */
+        .tok-kw   { color: #569cd6; } /* def, class, True, False, None, and, or, not, in, is */
+        .tok-ctrl { color: #c586c0; } /* if, elif, else, for, while, return, break, continue, import, from */
+        .tok-type { color: #4ec9b0; } /* Queue, Stack, Edge, float, int, list, range, len */
+        .tok-fn   { color: #dcdcaa; } /* function/method calls */
+        .tok-var  { color: #9cdcfe; } /* variables & attributes */
+        .tok-num  { color: #b5cea8; } /* numbers */
+        .tok-str  { color: #ce9178; } /* strings */
+        .tok-op   { color: #d4d4d4; } /* operators & punctuation */
+        .tok-cm   { color: #6a9955; font-style: italic; } /* comments */
+
+        td.py-cell {
+            direction: ltr;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td.py-multi-cell {
+            direction: rtl;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .page-wrap {
+            max-width: 980px;
+            margin: 28px auto 48px;
+            padding: 0 20px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f2544 0%, #1d4e89 100%);
+            color: #ffffff;
+            padding: 28px 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .hero h1 .en {
+            font-weight: 700;
+            color: #bae6fd;
+            font-size: 0.92em;
+        }
+
+        .hero-meta {
+            margin: 6px 0 0;
+            color: #dbeafe;
+            font-size: 0.92rem;
+        }
+
+        .toc {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 22px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .toc-title {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .toc-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .toc-links a {
+            text-decoration: none;
+            color: var(--navy);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .toc-links a:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+
+        .section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px 30px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            font-size: 1.28rem;
+            font-weight: 700;
+            color: var(--navy);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-soft);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--navy);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        h3 {
+            margin: 22px 0 10px;
+            font-size: 1.07rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        p { margin: 0 0 12px; }
+        ul, ol { margin: 8px 0 14px; padding-right: 24px; padding-left: 0; }
+        li { margin-bottom: 8px; }
+
+        .algo-block {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 18px 22px;
+            margin: 18px 0;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .algo-block.algo-bfs { border-right-color: #2563eb; }
+        .algo-block.algo-dfs { border-right-color: #7c3aed; }
+        .algo-block.algo-dijkstra { border-right-color: #0d9488; }
+        .algo-block.algo-kruskal { border-right-color: #d97706; }
+
+        .algo-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-strong);
+        }
+
+        .algo-head h3 { margin: 0; font-size: 1.12rem; color: var(--navy); }
+
+        .tag-pill {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+        }
+
+        .algo-dfs .tag-pill { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+        .algo-dijkstra .tag-pill { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+        .algo-kruskal .tag-pill { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+        .sub-label { font-weight: 700; color: var(--navy); margin: 14px 0 6px; font-size: 0.95rem; }
+
+        .hook-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            margin: 8px 0 12px;
+        }
+        .hook-box ul { margin: 6px 0 0; }
+
+        .callout {
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin: 14px 0;
+            border: 1px solid transparent;
+            border-right-width: 4px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .callout-title { font-weight: 700; margin-bottom: 4px; display: block; }
+        .callout-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+        .callout-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+        .callout-info { background: var(--accent-soft); border-color: var(--accent-border); color: #1e3a8a; }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 12px 0 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: #ffffff; }
+        thead th {
+            background: #eef3f9;
+            color: var(--navy);
+            font-weight: 700;
+            text-align: right;
+            padding: 11px 14px;
+            border-bottom: 2px solid var(--border-strong);
+            white-space: nowrap;
+        }
+        tbody td { padding: 10px 14px; border-bottom: 1px solid #edf2f7; vertical-align: top; overflow-wrap: anywhere; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:nth-child(even) { background: #fafcff; }
+
+        .file-highlight {
+            display: inline-block;
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 6px;
+            padding: 2px 10px;
+            font-weight: 700;
+        }
+
+        .file-highlight code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            color: #92400e;
+        }
+
+        .checklist { list-style: none; padding-right: 0; }
+        .checklist li {
+            position: relative;
+            padding: 9px 36px 9px 14px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+        .checklist li::before {
+            content: attr(data-num);
+            position: absolute;
+            right: 10px;
+            top: 11px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        footer { text-align: center; color: var(--text-muted); font-size: 0.85rem; padding-top: 10px; }
+
+        @media (max-width: 720px) {
+            .page-wrap { padding: 0 12px; margin-top: 14px; }
+            .hero { padding: 20px; }
+            .hero h1 { font-size: 1.3rem; }
+            .section-card { padding: 18px 16px; }
+            .algo-block { padding: 14px; }
+            body { font-size: 14px; }
+        }
+
+        @page { size: A4 portrait; margin: 14mm 12mm; }
+        @media print {
+            body { background: #ffffff; font-size: 11pt; line-height: 1.75; }
+            .page-wrap { max-width: 100%; margin: 0; padding: 0; }
+            .hero { box-shadow: none; background: #0f2544 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 18px 22px; }
+            .toc { display: none; }
+            .section-card { box-shadow: none; border: 1px solid #d1d9e6; padding: 16px 20px; margin-bottom: 14px; }
+            pre.code-block, .callout, .algo-block, .table-wrap { break-inside: avoid; page-break-inside: avoid; }
+            h2, h3 { break-after: avoid; page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <!-- Header -->
+        <header class="hero">
+            <div>
+                <h1>راهنمای انجام تمرین (<span class="en" dir="ltr">How To Do &mdash; Python</span>)</h1>
+                <p class="hero-meta">آزمایشگاه ساختمان داده و الگوریتم‌ها &mdash; پیاده‌سازی <span class="en" dir="ltr">BFS</span>، <span class="en" dir="ltr">DFS</span>، <span class="en" dir="ltr">Dijkstra</span> و <span class="en" dir="ltr">Kruskal</span> با پایتون</p>
+            </div>
+        </header>
+
+        <!-- Quick Navigation -->
+        <nav class="toc" aria-label="فهرست بخش‌ها">
+            <div class="toc-title">دسترسی سریع به بخش‌ها:</div>
+            <div class="toc-links">
+                <a href="#step-1">گام ۱: اجرای برنامه</a>
+                <a href="#step-2">گام ۲: فایل مورد تغییر</a>
+                <a href="#step-3">گام ۳: شرح چهار تابع</a>
+                <a href="#step-4">گام ۴: کلاس‌ها و توابع کمکی</a>
+                <a href="#py-guide">راهنمای سریع <span class="en" dir="ltr">Python</span></a>
+                <a href="#final-tips">نکات تست و تحویل</a>
+            </div>
+        </nav>
+
+        <!-- Step 1 -->
+        <section id="step-1" class="section-card">
+            <h2><span class="step-badge">۱</span> اجرا و آشنایی با رابط کاربری</h2>
+            <ol>
+                <li>برای اجرای محیط گرافیکی (نیاز به هیچ <code>pip install</code> یا اینترنتی نیست):
+                    <ul>
+                        <li><strong>ویندوز:</strong> روی <code>run.bat</code> دابل‌کلیک کنید یا در ترمینال داخل پوشه‌ی پروژه دستور <code>python run.py</code> را اجرا کنید.</li>
+                        <li><strong>لینوکس و مک (<span class="en" dir="ltr">macOS</span>):</strong> در ترمینال داخل پوشه‌ی پروژه دستور <code>python3 run.py</code> یا <code>./run.sh</code> (در صورت نیاز ابتدا <code>chmod +x run.sh</code>) را اجرا کنید.</li>
+                    </ul>
+                </li>
+                <li>مرورگر به‌صورت خودکار باز می‌شود. با کنترل‌های صفحه کار کنید: اندازه‌ی گراف (<code>6</code>، <code>12</code>، <code>20</code>، <code>30</code>) را تغییر دهید، دکمه‌ی <code>Generate New Graph</code> را بزنید و بین چهار تب <code>BFS</code>، <code>DFS</code>، <code>Dijkstra</code> و <code>Kruskal</code> جابه‌جا شوید.</li>
+                <li>ببینید در هر تب چه پنل‌هایی نمایش داده می‌شود (<code>Queue</code>، <code>Stack</code>، <code>Shortest Distances</code>، <code>Edge Processing</code> و بخش خروجی پایین صفحه).</li>
+                <li>تا وقتی توابع تکمیل نشده‌اند، با زدن <code>Start</code> پیغام واضحی درباره‌ی ناقص بودن تابع نمایش داده می‌شود.</li>
+            </ol>
+        </section>
+
+        <!-- Step 2 -->
+        <section id="step-2" class="section-card">
+            <h2><span class="step-badge">۲</span> کدام فایل را باید تغییر دهید؟</h2>
+            <p>تنها فایلی که باید ویرایش کنید این فایل است: <span class="file-highlight"><code>algorithms.py</code></span></p>
+
+            <div class="callout callout-warn">
+                <span class="callout-title">مهم:</span>
+                فقط بدنه‌ی چهار تابع مشخص‌شده در <code>algorithms.py</code> را تکمیل کنید. نام و پارامترهای این چهار تابع را تغییر ندهید و به فایل‌های <code>run.py</code>، <code>helpers.py</code> و پوشه‌ی <code>web/</code> دست نزنید. پس از هر بار ذخیره کردن <code>algorithms.py</code>، نیازی به ری‌استارت کردن <code>run.py</code> نیست؛ کافی است دوباره در مرورگر <code>Start</code> یا <code>Step</code> را بزنید.
+            </div>
+
+            <h3>پیشنهاد مهم قبل از کدنویسی</h3>
+            <p>
+                پیش از نوشتن کد، <strong>ابتدا شبه‌کد هر الگوریتم را روی کاغذ بنویسید</strong> و روی یک گراف کوچک (مثلاً ۶ گره) به‌صورت دستی ردیابی کنید. سپس شبه‌کد را به کد پایتون داخل تابع مربوطه تبدیل کنید و در ۱ یا ۲ نقطه‌ی مشخص، تابع تک‌خطی نمایش انیمیشن را صدا بزنید.
+            </p>
+        </section>
+
+        <!-- Step 3 -->
+        <section id="step-3" class="section-card">
+            <h2><span class="step-badge">۳</span> ورودی‌ها، منطق مورد انتظار و توابع نمایش گرافیک</h2>
+
+            <div class="callout callout-danger">
+                <span class="callout-title">نکته‌ی بسیار مهم (الزامی):</span>
+                در هر یک از چهار تابع، <strong>حتماً باید تابع گرافیکی مربوط به آن الگوریتم</strong> را در جای مشخص‌شده صدا بزنید؛ در غیر این صورت <strong>بخش گرافیکی و انیمیشن مرحله‌به‌مرحله‌ی برنامه درست کار نمی‌کند</strong> (محتوای <code>Queue</code> و <code>Stack</code>، مراحل <span class="en" dir="ltr">Relax</span> و جدول <code>Shortest Distances</code> در <code>Dijkstra</code>، و یال‌های پذیرفته‌شده/ردشده در <code>Kruskal</code> به‌درستی نمایش داده نخواهند شد).
+            </div>
+
+            <p>در تمام توابع:</p>
+            <ul>
+                <li><code>matrix</code>: یک لیست دوبعدی <code>n × n</code> (ماتریس مجاورت گراف بدون جهت). تعداد گره‌ها برابر <code>len(matrix)</code> است و اندیس گره‌ها از <code>0</code> تا <code>n - 1</code> است.
+                    <ul>
+                        <li>در گراف بدون وزن، <code>matrix[u][v] == 1</code> یعنی یال وجود دارد و <code>0</code> یعنی یال وجود ندارد.</li>
+                        <li>در گراف وزن‌دار، <code>matrix[u][v] &gt; 0</code> وزن یال بین <code>u</code> و <code>v</code> است و <code>0</code> یعنی یال وجود ندارد.</li>
+                    </ul>
+                </li>
+                <li><code>start</code>: شماره‌ی گره شروع (عدد صحیح بین <code>0</code> تا <code>n - 1</code>).</li>
+            </ul>
+
+            <!-- BFS -->
+            <div class="algo-block algo-bfs">
+                <div class="algo-head">
+                    <h3>۱) تابع <code>bfs(matrix, start)</code></h3>
+                    <span class="tag-pill"><span class="en" dir="ltr">Queue (FIFO)</span> &middot; بدون وزن</span>
+                </div>
+
+                <div class="sub-label">موارد مورد انتظار:</div>
+                <ul>
+                    <li>باید با <strong>کلاس آماده‌ی صف (<code>Queue</code>)</strong> پیاده‌سازی شود (<code>queue = Queue()</code>) که ساختار <span class="en" dir="ltr">FIFO</span> دارد (<code>FRONT</code> ابتدای صف است).</li>
+                    <li>هنگام بررسی همسایه‌های یک گره، <strong>گره با شماره‌ی کوچک‌تر</strong> باید اولویت داشته باشد و زودتر وارد صف و بازدید شود.</li>
+                </ul>
+
+                <div class="sub-label">تابع گرافیکی داخل <code>bfs</code>:</div>
+                <div class="hook-box">
+                    <strong><code>mark_visited(u, queue)</code></strong>
+                    <ul>
+                        <li><strong>کاربرد:</strong> گره <code>u</code> را روی گراف به‌عنوان بازدیدشده نمایش می‌دهد، وضعیت صف را در پنل <code>Queue</code> به‌روز می‌کند و <code>Visited Order</code> را نشان می‌دهد.</li>
+                        <li><strong>زمان فراخوانی:</strong> در هر مرحله، پس از برداشتن گره‌ی <code>u</code> از صف و اضافه‌کردن همسایه‌های بازدیدنشده‌ی آن به صف.</li>
+                        <li><strong>ورودی‌ها:</strong> <code>u</code> (شماره‌ی گره‌ی بازدیدشده) و <code>queue</code> (شیء <code>Queue</code>).</li>
+                    </ul>
+                </div>
+
+                <div class="sub-label">خروجی تابع:</div>
+                <p>لیست ترتیب بازدید گره‌ها (<code>return order</code>).</p>
+            </div>
+
+            <!-- DFS -->
+            <div class="algo-block algo-dfs">
+                <div class="algo-head">
+                    <h3>۲) تابع <code>dfs(matrix, start)</code></h3>
+                    <span class="tag-pill"><span class="en" dir="ltr">Stack (LIFO)</span> &middot; بدون وزن و وزن‌دار</span>
+                </div>
+
+                <div class="sub-label">موارد مورد انتظار:</div>
+                <ul>
+                    <li>باید به‌صورت <strong>تکراری (<span class="en" dir="ltr">Iterative</span>)</strong> و با <strong>کلاس آماده‌ی پشته (<code>Stack</code>)</strong> پیاده‌سازی شود (<code>stack = Stack()</code>). <strong>پیاده‌سازی بازگشتی (<span class="en" dir="ltr">Recursive</span>) پذیرفته نیست.</strong></li>
+                    <li>با وجود خاصیت <span class="en" dir="ltr">LIFO</span> پشته، ترتیب درج همسایه‌ها باید طوری باشد که <strong>گره با شماره‌ی کوچک‌تر</strong> زودتر از پشته خارج و بازدید شود؛ همچنین مراقب باشید هر گره فقط یک بار بازدید شود و تکراری وارد <code>order</code> نشود.</li>
+                    <li><strong>نکته‌ی مهم برای <span class="en" dir="ltr">Kruskal</span>:</strong> شرط وجود یال را به‌صورت <code>matrix[u][v] &gt; 0</code> بنویسید تا این تابع هم روی ماتریس بدون وزن (<code>0/1</code>) و هم روی ماتریس وزن‌دار درست کار کند.</li>
+                </ul>
+
+                <div class="sub-label">تابع گرافیکی داخل <code>dfs</code>:</div>
+                <div class="hook-box">
+                    <strong><code>mark_visited(u, stack)</code></strong>
+                    <ul>
+                        <li><strong>کاربرد:</strong> گره <code>u</code> را روی گراف به‌عنوان بازدیدشده نمایش می‌دهد، وضعیت پشته را در پنل <code>Stack</code> (با <code>TOP</code>) به‌روز می‌کند و <code>Visited Order</code> را نشان می‌دهد.</li>
+                        <li><strong>زمان فراخوانی:</strong> پس از بازدید یک گره‌ی جدید <code>u</code> (خارج‌شده از پشته) و قرار دادن همسایه‌های بازدیدنشده‌ی آن در پشته.</li>
+                        <li><strong>ورودی‌ها:</strong> <code>u</code> (شماره‌ی گره‌ی بازدیدشده) و <code>stack</code> (شیء <code>Stack</code>).</li>
+                    </ul>
+                </div>
+
+                <div class="sub-label">خروجی تابع:</div>
+                <p>لیست ترتیب بازدید گره‌ها (<code>return order</code>).</p>
+            </div>
+
+            <!-- Dijkstra -->
+            <div class="algo-block algo-dijkstra">
+                <div class="algo-head">
+                    <h3>۳) تابع <code>dijkstra(matrix, start)</code></h3>
+                    <span class="tag-pill"><span class="en" dir="ltr">Shortest Path</span> &middot; وزن‌دار</span>
+                </div>
+
+                <div class="sub-label">موارد مورد انتظار:</div>
+                <ul>
+                    <li>پارامتر <code>start</code> همان گره مبدأ (<code>source</code>) است و باید کوتاه‌ترین فاصله از <code>start</code> به <strong>تمام گره‌های گراف</strong> (نه فقط یک مقصد خاص) و لیست والدها (<code>parent</code>) برای بازسازی مسیر محاسبه شود.</li>
+                    <li>مقدار اولیه‌ی فاصله برای <code>start</code> برابر <code>0</code>، برای بقیه‌ی گره‌ها <strong>بی‌نهایت</strong>، و مقدار اولیه‌ی <code>parent</code> برای همه‌ی گره‌ها <code>-1</code> باشد.</li>
+                </ul>
+
+                <div class="callout callout-info">
+                    <span class="callout-title">نکته‌ی <span class="en" dir="ltr">Python</span> برای بی‌نهایت:</span>
+                    برای قرار دادن مقدار بی‌نهایت در یک متغیر یا خانه‌ی لیست در پایتون، از <code>float('inf')</code> استفاده کنید (رابط کاربری آن را به‌صورت <code>&infin;</code> نمایش می‌دهد):
+                    <pre class="code-block" dir="ltr"><code>x = float('inf')</code></pre>
+                </div>
+
+                <div class="sub-label">توابع گرافیکی داخل <code>dijkstra</code>:</div>
+                <div class="hook-box">
+                    <strong>۱. <code>mark_selected(u, distance, parent)</code></strong>
+                    <ul>
+                        <li><strong>کاربرد:</strong> گره <code>u</code> را در گراف و جدول <code>Shortest Distances</code> به‌عنوان گره انتخاب‌شده و نهایی‌شده (<code>Settled</code>) نمایش می‌دهد.</li>
+                        <li><strong>زمان فراخوانی:</strong> بلافاصله پس از انتخاب گره‌ی <code>u</code> با کمترین فاصله از میان گره‌های نهایی‌نشده.</li>
+                        <li><strong>ورودی‌ها:</strong> <code>u</code> (گره انتخاب‌شده)، <code>distance</code> (لیست فاصله‌ها)، <code>parent</code> (لیست والدها).</li>
+                    </ul>
+                </div>
+                <div class="hook-box">
+                    <strong>۲. <code>mark_edge_checked(u, v, distance, parent)</code></strong>
+                    <ul>
+                        <li><strong>کاربرد:</strong> یال بین <code>u</code> و <code>v</code> را در حال بررسی یا <span class="en" dir="ltr">Relax</span> شدن رنگ‌آمیزی می‌کند و تغییر فاصله‌ها را در جدول <code>Shortest Distances</code> نشان می‌دهد.</li>
+                        <li><strong>زمان فراخوانی:</strong> پس از بررسی هر همسایه‌ی <code>v</code> از گره‌ی <code>u</code> و به‌روزرسانی احتمالی فاصله و والد آن.</li>
+                        <li><strong>ورودی‌ها:</strong> <code>u</code> (گره جاری)، <code>v</code> (همسایه‌ی بررسی‌شده)، <code>distance</code> (لیست فاصله‌ها)، <code>parent</code> (لیست والدها).</li>
+                    </ul>
+                </div>
+
+                <div class="sub-label">خروجی تابع:</div>
+                <p>هر دو لیست <code>distance</code> و <code>parent</code> را با هم برگردانید (رابط کاربری پس از پایان الگوریتم، خودش از روی <code>parent</code> کوتاه‌ترین مسیر به مقصد انتخاب‌شده را بازسازی و برجسته می‌کند):</p>
+                <pre class="code-block" dir="ltr"><code>return distance, parent</code></pre>
+            </div>
+
+            <!-- Kruskal -->
+            <div class="algo-block algo-kruskal">
+                <div class="algo-head">
+                    <h3>۴) تابع <code>kruskal(matrix)</code></h3>
+                    <span class="tag-pill"><span class="en" dir="ltr">MST</span> &middot; وزن‌دار</span>
+                </div>
+
+                <div class="sub-label">منطق مورد انتظار:</div>
+                <ul>
+                    <li>یال‌های گراف را بر اساس وزن صعودی بررسی کنید (برای این کار از تابع کمکی آماده‌ی <code>get_sorted_edges(matrix)</code> استفاده کنید که در گام بعدی توضیح داده شده است).</li>
+                    <li><strong>الزام مهم تشخیص دور:</strong> برای تشخیص اینکه اضافه‌کردن یک یال باعث تشکیل دور می‌شود یا نه، <strong>حتماً باید از تابع <code>dfs()</code> که خودتان در همین فایل پیاده‌سازی کرده‌اید استفاده کنید</strong>. استفاده از <span class="en" dir="ltr">Union-Find / Disjoint Set Union</span> مجاز نیست.
+                        <ul>
+                            <li>ایده‌ی کلی: یک ماتریس مجاورت جداگانه (که ابتدا تمام خانه‌هایش صفر است؛ قابل ساخت با <code>create_empty_matrix(n)</code>) برای یال‌های پذیرفته‌شده تا این لحظه نگه دارید. برای هر یال، <code>dfs</code> را روی این ماتریس از یکی از دو سر یال اجرا کنید؛ اگر سر دیگر یال در لیست خروجی <code>dfs</code> وجود داشت، یعنی از قبل مسیر وجود دارد و اضافه‌کردن این یال دور می‌سازد (پس باید رد شود). در غیر این صورت یال را به ماتریس و لیست یال‌های پذیرفته‌شده (<code>selected_edges</code>) اضافه کنید.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="sub-label">توابع گرافیکی که باید داخل <code>kruskal</code> صدا بزنید:</div>
+                <div class="hook-box">
+                    <strong>۱. <code>mark_edge_accepted(u, v, weight)</code></strong>
+                    <ul>
+                        <li><strong>کاربرد:</strong> یال <code>(u, v)</code> را به رنگ سبز به‌عنوان عضو <span class="en" dir="ltr">MST</span> روی گراف نشان می‌دهد، آن را در پنل <code>Edge Processing</code> با برچسب <code>Accepted</code> ثبت می‌کند و مجموع وزن <span class="en" dir="ltr">MST</span> را به‌روز می‌کند.</li>
+                        <li><strong>زمان فراخوانی:</strong> بلافاصله پس از اینکه مطمئن شدید یال دور ایجاد نمی‌کند و آن را به درخت پوشا اضافه کردید.</li>
+                        <li><strong>ورودی‌ها:</strong> دو سر یال و وزن آن (مثلاً <code>mark_edge_accepted(edge.u, edge.v, edge.weight)</code>).</li>
+                    </ul>
+                </div>
+                <div class="hook-box">
+                    <strong>۲. <code>mark_edge_rejected(u, v, weight)</code></strong>
+                    <ul>
+                        <li><strong>کاربرد:</strong> یال <code>(u, v)</code> را به‌صورت خط‌چین قرمز (تشکیل‌دهنده‌ی دور) روی گراف نشان می‌دهد و در پنل <code>Edge Processing</code> با برچسب <code>Rejected</code> ثبت می‌کند.</li>
+                        <li><strong>زمان فراخوانی:</strong> وقتی <code>dfs()</code> نشان داد دو سر یال از قبل به هم راه دارند و تصمیم به رد کردن یال گرفتید.</li>
+                        <li><strong>ورودی‌ها:</strong> دو سر یال و وزن آن (مثلاً <code>mark_edge_rejected(edge.u, edge.v, edge.weight)</code>).</li>
+                    </ul>
+                </div>
+
+                <div class="sub-label">خروجی تابع:</div>
+                <p>فقط لیست یال‌های انتخاب‌شده (<code>selected_edges</code>) را برگردانید (<code>return selected_edges</code>). مجموع وزن نهایی به‌صورت خودکار محاسبه و نمایش داده می‌شود.</p>
+            </div>
+        </section>
+
+        <!-- Step 4 -->
+        <section id="step-4" class="section-card">
+            <h2><span class="step-badge">۴</span> معرفی کلاس‌ها و توابع کمکی آماده (<code>helpers.py</code>)</h2>
+            <p>
+                همه‌ی کلاس‌ها و توابع زیر در ابتدای <code>algorithms.py</code> از قبل <code>import</code> شده‌اند و مستقیم قابل استفاده هستند:
+            </p>
+
+            <h3>۱. کلاس <code>Queue</code> (صف &mdash; <span class="en" dir="ltr">FIFO</span>) برای الگوریتم <span class="en" dir="ltr">BFS</span></h3>
+            <p>برای ساخت یک صف خالی بنویسید:</p>
+            <pre class="code-block" dir="ltr"><code>queue = Queue()</code></pre>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>متد</th>
+                            <th>توضیح</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>queue.enqueue(value)</code></td><td>اضافه‌کردن <code>value</code> به انتهای صف (<code>REAR</code>)</td></tr>
+                        <tr><td><code>queue.dequeue()</code></td><td>حذف و برگرداندن عضو ابتدای صف (<code>FRONT</code>)</td></tr>
+                        <tr><td><code>queue.peek()</code></td><td>مشاهده‌ی عضو ابتدای صف (<code>FRONT</code>) <strong>بدون حذف کردن آن</strong></td></tr>
+                        <tr><td><code>queue.is_empty()</code></td><td>اگر صف خالی باشد <code>True</code> و در غیر این صورت <code>False</code> برمی‌گرداند</td></tr>
+                        <tr><td><code>queue.size()</code></td><td>تعداد اعضای فعلی داخل صف را برمی‌گرداند</td></tr>
+                        <tr><td><code>queue.contains(value)</code></td><td>بررسی می‌کند آیا <code>value</code> در حال حاضر داخل صف هست یا نه (<code>True/False</code>)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>۲. کلاس <code>Stack</code> (پشته &mdash; <span class="en" dir="ltr">LIFO</span>) برای الگوریتم <span class="en" dir="ltr">DFS</span></h3>
+            <p>برای ساخت یک پشته‌ی خالی بنویسید:</p>
+            <pre class="code-block" dir="ltr"><code>stack = Stack()</code></pre>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>متد</th>
+                            <th>توضیح</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>stack.push(value)</code></td><td>اضافه‌کردن <code>value</code> به بالای پشته (<code>TOP</code>)</td></tr>
+                        <tr><td><code>stack.pop()</code></td><td>حذف و برگرداندن عضو بالای پشته (<code>TOP</code>)</td></tr>
+                        <tr><td><code>stack.peek()</code></td><td>مشاهده‌ی عضو بالای پشته (<code>TOP</code>) <strong>بدون حذف کردن آن</strong></td></tr>
+                        <tr><td><code>stack.is_empty()</code></td><td>اگر پشته خالی باشد <code>True</code> و در غیر این صورت <code>False</code> برمی‌گرداند</td></tr>
+                        <tr><td><code>stack.size()</code></td><td>تعداد اعضای فعلی داخل پشته را برمی‌گرداند</td></tr>
+                        <tr><td><code>stack.contains(value)</code></td><td>بررسی می‌کند آیا <code>value</code> در حال حاضر داخل پشته هست یا نه (<code>True/False</code>)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>۳. <code>get_sorted_edges(matrix)</code> &mdash; نحوه‌ی دقیق استفاده</h3>
+            <p>
+                این تابع تمام یال‌های گراف بدون جهت را هرکدام دقیقاً یک بار استخراج می‌کند و آن‌ها را <strong>مرتب‌شده از کمترین وزن به بیشترین وزن</strong> برمی‌گرداند (برای وزن‌های برابر، ترتیب قطعی بر اساس شماره‌ی گره‌ها دارد).
+            </p>
+            <p>وقتی خروجی این تابع را در یک متغیر می‌ریزید:</p>
+            <pre class="code-block" dir="ltr"><code>sorted_edges = get_sorted_edges(matrix)</code></pre>
+            <p>
+                متغیر <code>sorted_edges</code> دقیقاً <strong>مثل یک لیست معمولی پایتون</strong> عمل می‌کند؛ یعنی می‌توانید تعداد یال‌ها را با <code>len(sorted_edges)</code> بخوانید و با یک حلقه‌ی <code>for</code> روی اعضای آن پیمایش کنید.
+            </p>
+            <p>حالا وقتی یک عضو از این لیست را در متغیر <code>edge</code> قرار می‌دهید:</p>
+            <pre class="code-block" dir="ltr"><code>edge = sorted_edges[i]</code></pre>
+            <p>متغیر <code>edge</code> نماینده‌ی یک یال است و سه مشخصه‌ی زیر را دارد:</p>
+            <ul>
+                <li><strong><code>edge.u</code>:</strong> شماره‌ی گره‌ی اول این یال (عدد بین <code>0</code> تا <code>n - 1</code>).</li>
+                <li><strong><code>edge.v</code>:</strong> شماره‌ی گره‌ی دوم این یال (عدد بین <code>0</code> تا <code>n - 1</code>).</li>
+                <li><strong><code>edge.weight</code>:</strong> وزن عددی (مثبت) این یال بین <code>edge.u</code> و <code>edge.v</code>.</li>
+            </ul>
+            <p>برای مثال، با همین مقادیر می‌توانید یال را در ماتریس ثبت کنید یا به <code>mark_edge_accepted(edge.u, edge.v, edge.weight)</code> بدهید.</p>
+
+            <h3>۴. <code>create_empty_matrix(n)</code></h3>
+            <p>یک ماتریس دوبعدی <code>n × n</code> می‌سازد که تمام خانه‌های آن مقدار اولیه‌ی <code>0</code> دارند. در <code>kruskal</code> برای ساخت ماتریس اولیه‌ی یال‌های پذیرفته‌شده استفاده می‌شود.</p>
+        </section>
+
+        <!-- Python Quick Guide -->
+        <section id="py-guide" class="section-card">
+            <h2><span class="step-badge">&#9889;</span> <span class="en" dir="ltr">Python Quick Guide</span></h2>
+            <p>مرور سریع سینتکس‌های ضروری پایتون برای این تمرین:</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>کاری که می‌خواهیم انجام دهیم</th>
+                            <th>نمونه در <span class="en" dir="ltr">Python</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>تعریف متغیر و طول ماتریس</td><td><code>n = len(matrix)</code></td></tr>
+                        <tr><td>قرار دادن مقدار بی‌نهایت (برای <span class="en" dir="ltr">Dijkstra</span>)</td><td><code>x = float('inf')</code></td></tr>
+                        <tr><td>ساخت صف و پشته</td><td><code>queue = Queue()</code> و <code>stack = Stack()</code></td></tr>
+                        <tr><td>ساخت لیست اولیه‌سازی‌شده به طول <code>n</code></td><td><code>visited = [False] * n</code></td></tr>
+                        <tr><td>دسترسی به خانه‌ی ماتریس</td><td><code>matrix[u][v]</code></td></tr>
+                        <tr><td>حلقه‌ی <code>for</code> صعودی (<code>0</code> تا <code>n - 1</code>)</td><td><code>for v in range(n):</code></td></tr>
+                        <tr><td>حلقه‌ی <code>for</code> نزولی (<code>n - 1</code> تا <code>0</code>)</td><td><code>for v in range(n - 1, -1, -1):</code></td></tr>
+                        <tr><td>حلقه‌ی <code>while</code> تا خالی شدن صف / پشته</td><td><code>while not queue.is_empty():</code></td></tr>
+                        <tr><td>فراخوانی تابع و بررسی وجود مقدار در لیست</td><td><code>if v in reached:</code></td></tr>
+                        <tr><td>برگرداندن دو لیست با هم (در <span class="en" dir="ltr">Dijkstra</span>)</td><td><code>return distance, parent</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>متدهای کاربردی لیست‌ها در <span class="en" dir="ltr">Python</span></h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>متد / دستور</th>
+                            <th>کاربرد و توضیح</th>
+                            <th>مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>[val] * n</code></td><td>ساخت لیستی به طول <code>n</code> با مقدار اولیه‌ی <code>val</code></td><td><code>distance = [float('inf')] * n</code></td></tr>
+                        <tr><td><code>list(range(n))</code></td><td>ساخت لیست اعداد <code>0</code> تا <code>n - 1</code> (مناسب <code>unvisited</code>)</td><td><code>unvisited = list(range(n))</code></td></tr>
+                        <tr><td><code>arr.append(x)</code></td><td>اضافه‌کردن <code>x</code> به انتهای لیست</td><td><code>order.append(u)</code></td></tr>
+                        <tr><td><code>arr.remove(x)</code></td><td>حذف اولین حضور مقدار <code>x</code> از لیست (عالی برای <code>unvisited</code>)</td><td><code>unvisited.remove(u)</code></td></tr>
+                        <tr><td><code>arr.pop()</code></td><td>حذف و برگرداندن آخرین عضو لیست (یا اندیس مشخص <code>pop(i)</code>)</td><td><code>last = arr.pop()</code></td></tr>
+                        <tr><td><code>x in arr</code></td><td>بررسی وجود <code>x</code> در لیست (<code>True</code> یا <code>False</code>)</td><td><code>if edge.v in reached:</code></td></tr>
+                        <tr><td><code>len(arr)</code></td><td>تعداد اعضای لیست</td><td><code>if len(selected_edges) == n - 1:</code></td></tr>
+                        <tr><td><code>arr.copy()</code></td><td>ساخت یک کپی مستقل از لیست</td><td><code>copy_list = arr.copy()</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>مثال کوتاه از نحوه‌ی استفاده از توابع کمکی</h3>
+            <p>مثال زیر صرفاً نحوه‌ی ساخت یک ماتریس خالی و پیمایش خروجی <code>get_sorted_edges</code> را نشان می‌دهد:</p>
+            <pre class="code-block" dir="ltr"><code>n = len(matrix)
+temp_matrix = create_empty_matrix(n)
+sorted_edges = get_sorted_edges(matrix)
+
+for edge in sorted_edges:
+    # edge.u      -> first endpoint
+    # edge.v      -> second endpoint
+    # edge.weight -> edge weight
+    pass</code></pre>
+        </section>
+
+        <!-- Final Tips -->
+        <section id="final-tips" class="section-card">
+            <h2><span class="step-badge">&#10003;</span> نکات پایانی برای تست و تحویل</h2>
+            <ul class="checklist">
+                <li data-num="۱">پس از ذخیره کردن تغییرات در <code>algorithms.py</code>، کافی است مستقیم در مرورگر دکمه‌ی <code>Start</code> یا <code>Step</code> را بزنید (نیازی به بستن و باز کردن مجدد <code>run.py</code> نیست).</li>
+                <li data-num="۲">الگوریتم‌های خود را روی هر چهار اندازه‌ی <code>6</code>، <code>12</code>، <code>20</code> و <code>30</code> گره و با دکمه‌ی <code>Step</code> بررسی کنید.</li>
+                <li data-num="۳">پیش از تست <code>Kruskal</code>، حتماً تابع <code>dfs()</code> را تکمیل کنید، چون <code>Kruskal</code> برای تشخیص دور به آن وابسته است.</li>
+                <li data-num="۴">مطمئن شوید تنها فایل تغییریافته‌ی شما <code>algorithms.py</code> است.</li>
+            </ul>
+        </section>
+
+        <footer>
+            تمرین عملی الگوریتم‌های گراف &mdash; نسخه‌ی پایتون کاملاً آفلاین (<span class="en" dir="ltr">Graph Algorithms Lab</span>)
+        </footer>
+    </div>
+
+    <!-- Offline VS Code Dark+ Python Syntax Highlighter (zero external dependencies) -->
+    <script>
+        (function () {
+            "use strict";
+
+            var DECL_KW = /^(def|class|True|False|None|and|or|not|in|is|lambda)$/;
+            var CTRL_KW = /^(if|elif|else|for|while|return|break|continue|pass|import|from|as|try|except|finally|raise|with)$/;
+            var TYPES = /^(Queue|Stack|Edge|float|int|str|bool|list|dict|set|tuple|range|len)$/;
+
+            var TOKEN_RE = /(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z0-9_]*|==|!=|<=|>=|[+\-*/%=<>!&|?:;,.()[\]{}])/g;
+
+            function escapeHtml(text) {
+                return text
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+            }
+
+            function highlightPy(source) {
+                var result = "";
+                var lastIndex = 0;
+                var match;
+                TOKEN_RE.lastIndex = 0;
+
+                while ((match = TOKEN_RE.exec(source)) !== null) {
+                    if (match.index > lastIndex) {
+                        result += escapeHtml(source.slice(lastIndex, match.index));
+                    }
+                    var tok = match[0];
+                    var after = source.slice(match.index + tok.length);
+                    var cls = "";
+
+                    if (tok.charAt(0) === "#") {
+                        cls = "tok-cm";
+                    } else if (tok.charAt(0) === '"' || tok.charAt(0) === "'") {
+                        cls = "tok-str";
+                    } else if (/^\d/.test(tok)) {
+                        cls = "tok-num";
+                    } else if (CTRL_KW.test(tok)) {
+                        cls = "tok-ctrl";
+                    } else if (DECL_KW.test(tok)) {
+                        cls = "tok-kw";
+                    } else if (TYPES.test(tok)) {
+                        cls = "tok-type";
+                    } else if (/^[A-Za-z_]/.test(tok)) {
+                        if (/^\s*\(/.test(after)) {
+                            cls = "tok-fn";
+                        } else {
+                            cls = "tok-var";
+                        }
+                    } else {
+                        cls = "tok-op";
+                    }
+
+                    result += '<span class="' + cls + '">' + escapeHtml(tok) + "</span>";
+                    lastIndex = TOKEN_RE.lastIndex;
+                }
+
+                if (lastIndex < source.length) {
+                    result += escapeHtml(source.slice(lastIndex));
+                }
+                return result;
+            }
+
+            var preCodes = document.querySelectorAll("pre.code-block code");
+            for (var i = 0; i < preCodes.length; i++) {
+                preCodes[i].innerHTML = highlightPy(preCodes[i].textContent);
+            }
+
+            var tableSelectors = [
+                "#step-4 table tbody tr td:first-child code",
+                "#py-guide .table-wrap:first-of-type tbody tr td:last-child code",
+                "#py-guide .table-wrap:last-of-type tbody tr td:first-child code",
+                "#py-guide .table-wrap:last-of-type tbody tr td:last-child code"
+            ];
+            var tableCodes = document.querySelectorAll(tableSelectors.join(","));
+            for (var j = 0; j < tableCodes.length; j++) {
+                var el = tableCodes[j];
+                el.classList.add("py-chip");
+                el.innerHTML = highlightPy(el.textContent);
+                if (el.parentElement && el.parentElement.tagName === "TD") {
+                    if (el.parentElement.childNodes.length === 1) {
+                        el.parentElement.classList.add("py-cell");
+                    } else {
+                        el.parentElement.classList.add("py-multi-cell");
+                    }
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

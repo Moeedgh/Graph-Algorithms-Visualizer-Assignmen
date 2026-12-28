@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Algorithms Visualizer</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Top Header & Global Controls -->
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+                        <line x1="6" y1="20" x2="14" y2="6" stroke="currentColor" stroke-width="2" opacity="0.65"></line>
+                        <line x1="22" y1="20" x2="14" y2="6" stroke="currentColor" stroke-width="2" opacity="0.65"></line>
+                        <line x1="6" y1="20" x2="22" y2="20" stroke="currentColor" stroke-width="2" opacity="0.65"></line>
+                        <circle cx="14" cy="6" r="3.5" fill="currentColor"></circle>
+                        <circle cx="6" cy="20" r="3.5" fill="currentColor"></circle>
+                        <circle cx="22" cy="20" r="3.5" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Graph Algorithms Visualizer</h1>
+                    <p class="brand-subtitle">Interactive Data Structures Lab (Python Edition) &mdash; BFS, DFS, Dijkstra &amp; Kruskal</p>
+                </div>
+            </div>
+
+            <div class="global-controls">
+                <a href="/how-to-do.html" target="_blank" rel="noopener" class="btn btn-outline" style="text-decoration:none;">Guide</a>
+                <div class="control-group">
+                    <label for="node-count-select" class="control-label">Graph Size</label>
+                    <select id="node-count-select" class="select-input" aria-label="Select number of nodes">
+                        <option value="6" selected>6 Nodes</option>
+                        <option value="12">12 Nodes</option>
+                        <option value="20">20 Nodes</option>
+                        <option value="30">30 Nodes</option>
+                    </select>
+                </div>
+
+                <button type="button" id="btn-generate-graph" class="btn btn-secondary">
+                    <span class="btn-icon" aria-hidden="true">&#8635;</span>
+                    <span>Generate New Graph</span>
+                </button>
+
+                <div class="control-group">
+                    <span class="control-label">Speed</span>
+                    <div class="segmented-control" role="group" aria-label="Animation speed">
+                        <button type="button" class="segment-btn" data-speed="slow">Slow</button>
+                        <button type="button" class="segment-btn active" data-speed="medium">Medium</button>
+                        <button type="button" class="segment-btn" data-speed="fast">Fast</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Algorithm Tabs & Execution Toolbar -->
+        <section class="toolbar-panel" aria-label="Algorithm selection and controls">
+            <nav class="algo-tabs" role="tablist" aria-label="Graph algorithms">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-algo="bfs">
+                    <span class="tab-title">BFS</span>
+                    <span class="tab-tag">Unweighted</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-algo="dfs">
+                    <span class="tab-title">DFS</span>
+                    <span class="tab-tag">Unweighted</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-algo="dijkstra">
+                    <span class="tab-title">Dijkstra</span>
+                    <span class="tab-tag">Weighted</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-algo="kruskal">
+                    <span class="tab-title">Kruskal</span>
+                    <span class="tab-tag">Weighted MST</span>
+                </button>
+            </nav>
+
+            <div class="execution-bar">
+                <!-- Dynamic Algorithm Inputs -->
+                <div class="algo-inputs">
+                    <div class="input-field" id="start-vertex-field">
+                        <label for="start-vertex-select" id="start-vertex-label" class="control-label">Start Vertex</label>
+                        <select id="start-vertex-select" class="select-input compact-select"></select>
+                    </div>
+
+                    <div class="input-field hidden" id="dest-vertex-field">
+                        <label for="dest-vertex-select" class="control-label">Destination Vertex</label>
+                        <select id="dest-vertex-select" class="select-input compact-select"></select>
+                    </div>
+
+                    <div class="algo-hint hidden" id="kruskal-hint">
+                        Finds the Minimum Spanning Tree across all vertices (cycle check uses <code>dfs()</code>).
+                    </div>
+                </div>
+
+                <!-- Playback Buttons -->
+                <div class="playback-controls">
+                    <button type="button" id="btn-start" class="btn btn-primary">Start</button>
+                    <button type="button" id="btn-pause" class="btn btn-neutral" disabled>Pause</button>
+                    <button type="button" id="btn-resume" class="btn btn-neutral" disabled>Resume</button>
+                    <button type="button" id="btn-step" class="btn btn-neutral">Step</button>
+                    <button type="button" id="btn-reset" class="btn btn-outline">Reset</button>
+                </div>
+
+                <!-- Step Progress Badge -->
+                <div class="status-meta">
+                    <span id="status-pill" class="status-pill status-ready">Ready</span>
+                    <span id="step-counter" class="step-counter">Step 0 / 0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Non-blocking Feedback / Error Banner -->
+        <div id="message-banner" class="message-banner hidden" role="alert">
+            <div class="message-banner-body">
+                <strong id="message-title">Notice</strong>
+                <span id="message-text"></span>
+            </div>
+            <button type="button" id="btn-close-banner" class="banner-close" aria-label="Dismiss message">&times;</button>
+        </div>
+
+        <!-- Main Workspace Grid: Graph SVG + Algorithm Inspector -->
+        <main class="workspace-grid">
+            <!-- Graph Stage -->
+            <section class="card graph-card" aria-label="Graph visualization">
+                <div class="card-header graph-header">
+                    <div class="card-title-group">
+                        <h2 id="graph-panel-title">Undirected Unweighted Graph</h2>
+                        <span id="graph-stats" class="meta-badge">6 Vertices &middot; 0 Edges</span>
+                    </div>
+                    <div id="step-caption" class="step-caption">
+                        Press <strong>Start</strong> or <strong>Step</strong> to run the algorithm.
+                    </div>
+                </div>
+
+                <div class="svg-stage">
+                    <svg id="graph-svg" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive undirected graph"></svg>
+                </div>
+
+                <div class="legend-bar" id="legend-bar" aria-label="Color legend">
+                    <!-- Populated dynamically based on active algorithm while keeping fixed global meanings -->
+                </div>
+            </section>
+
+            <!-- Algorithm-Specific Side Inspector Panel -->
+            <aside class="card inspector-card" aria-label="Algorithm state inspector">
+                <!-- BFS Inspector -->
+                <div id="panel-bfs" class="algo-panel">
+                    <div class="card-header">
+                        <h2>Queue</h2>
+                        <span class="meta-badge">FIFO &middot; BFS</span>
+                    </div>
+                    <div class="panel-note">
+                        Vertices wait in the queue in ascending neighbor order. The <strong>FRONT</strong> vertex is dequeued next.
+                    </div>
+                    <div id="bfs-queue-container" class="structure-list queue-list">
+                        <div class="empty-state">Queue is empty</div>
+                    </div>
+                    <div class="mini-stats">
+                        <div class="mini-stat">
+                            <span class="mini-stat-label">Current Vertex</span>
+                            <span id="bfs-current-val" class="mini-stat-value">&mdash;</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-label">Visited Count</span>
+                            <span id="bfs-visited-count" class="mini-stat-value">0 / 6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DFS Inspector -->
+                <div id="panel-dfs" class="algo-panel hidden">
+                    <div class="card-header">
+                        <h2>Stack</h2>
+                        <span class="meta-badge">LIFO &middot; Iterative DFS</span>
+                    </div>
+                    <div class="panel-note">
+                        Iterative traversal using an explicit stack. The <strong>TOP</strong> vertex is popped next; smaller neighbors are visited first.
+                    </div>
+                    <div id="dfs-stack-container" class="structure-list stack-list">
+                        <div class="empty-state">Stack is empty</div>
+                    </div>
+                    <div class="mini-stats">
+                        <div class="mini-stat">
+                            <span class="mini-stat-label">Current Vertex</span>
+                            <span id="dfs-current-val" class="mini-stat-value">&mdash;</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-label">Visited Count</span>
+                            <span id="dfs-visited-count" class="mini-stat-value">0 / 6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dijkstra Inspector -->
+                <div id="panel-dijkstra" class="algo-panel hidden">
+                    <div class="card-header">
+                        <h2>Shortest Distances</h2>
+                        <span class="meta-badge" id="dijkstra-source-badge">From Vertex 0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table" id="dijkstra-table">
+                            <thead>
+                                <tr>
+                                    <th>Vertex</th>
+                                    <th>Distance</th>
+                                    <th>Previous</th>
+                                    <th>State</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dijkstra-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Kruskal Inspector -->
+                <div id="panel-kruskal" class="algo-panel hidden">
+                    <div class="card-header">
+                        <h2>Edge Processing</h2>
+                        <span class="meta-badge">Sorted by Weight</span>
+                    </div>
+                    <div class="mini-stats kruskal-stats">
+                        <div class="mini-stat">
+                            <span class="mini-stat-label">Selected Edges</span>
+                            <span id="kruskal-edge-count" class="mini-stat-value">0 / 5</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-label">MST Weight</span>
+                            <span id="kruskal-total-weight" class="mini-stat-value">0</span>
+                        </div>
+                    </div>
+                    <div id="kruskal-edge-list" class="edge-process-list">
+                        <div class="empty-state">No edges processed yet</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Output Panel -->
+        <section class="card bottom-card" aria-label="Algorithm output summary">
+            <!-- Visited Order (BFS / DFS) -->
+            <div id="bottom-traversal" class="bottom-panel">
+                <div class="bottom-header">
+                    <h2>Visited Order</h2>
+                    <span id="traversal-algo-badge" class="meta-badge">BFS Traversal Sequence</span>
+                </div>
+                <div id="visited-order-list" class="order-strip">
+                    <span class="empty-inline">Run the algorithm to see the visited sequence.</span>
+                </div>
+            </div>
+
+            <!-- Shortest Path Summary (Dijkstra) -->
+            <div id="bottom-dijkstra" class="bottom-panel hidden">
+                <div class="bottom-header">
+                    <h2>Shortest Path Result</h2>
+                    <span id="dijkstra-weight-badge" class="meta-badge accent-badge">Total Weight: &mdash;</span>
+                </div>
+                <div id="dijkstra-path-display" class="order-strip">
+                    <span class="empty-inline">Run Dijkstra to highlight the shortest path to the selected destination.</span>
+                </div>
+            </div>
+
+            <!-- MST Summary (Kruskal) -->
+            <div id="bottom-kruskal" class="bottom-panel hidden">
+                <div class="bottom-header">
+                    <h2>Minimum Spanning Tree</h2>
+                    <span id="kruskal-summary-badge" class="meta-badge accent-badge">Total Weight: 0</span>
+                </div>
+                <div id="kruskal-mst-display" class="order-strip">
+                    <span class="empty-inline">Run Kruskal to build the Minimum Spanning Tree.</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Frontend scripts loaded in dependency order -->
+    <script src="js/utils.js"></script>
+    <script src="js/graph-generator.js"></script>
+    <script src="js/graph-renderer.js"></script>
+    <script src="js/animation.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

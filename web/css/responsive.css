@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Graph Algorithms Visualizer — Responsive Stylesheet
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+    .workspace-grid {
+        grid-template-columns: minmax(0, 1fr) 315px;
+    }
+}
+
+@media (max-width: 960px) {
+    .workspace-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inspector-card {
+        max-height: 400px;
+    }
+
+    .svg-stage {
+        min-height: 360px;
+    }
+
+    .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .global-controls {
+        justify-content: space-between;
+    }
+
+    .execution-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .playback-controls,
+    .algo-inputs,
+    .status-meta {
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 680px) {
+    .app-shell {
+        padding: 12px 12px 20px;
+        gap: 12px;
+    }
+
+    .algo-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tab-btn {
+        padding: 10px 10px;
+    }
+
+    .global-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .control-group {
+        justify-content: space-between;
+    }
+
+    .playback-controls {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .playback-controls .btn {
+        width: 100%;
+        padding: 8px 8px;
+    }
+
+    .svg-stage {
+        min-height: 290px;
+    }
+
+    .legend-bar {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 440px) {
+    .brand-text h1 {
+        font-size: 1.05rem;
+    }
+
+    .tab-tag {
+        display: none;
+    }
+
+    .playback-controls {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
