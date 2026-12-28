@@ -81,4 +81,29 @@ HW7-Graph-Algorithms-Python/
 
 ---
 
+## Submission Instructions (Mandatory Git Workflow)
+
+You **must** complete and submit this assignment using the following Git workflow:
+
+1. **Fork this repository** to your own GitHub account (click the **Fork** button at the top-right of the repository page).
+2. **Clone your forked repository** (not the original one) onto your local machine:
+   ```bash
+   git clone https://github.com/<your-username>/Graph-Algorithms-Visualizer-Assignment.git
+   cd Graph-Algorithms-Visualizer-Assignment
+   ```
+3. **Work step-by-step and commit your progress** inside `algorithms.py` as you complete and test each algorithm (for example, one commit per algorithm):
+   ```bash
+   git add algorithms.py
+   git commit -m "Implement BFS"
+   ```
+4. **Push your commits** to your forked repository on GitHub:
+   ```bash
+   git push origin main
+   ```
+5. **Open a Pull Request (PR)** from your forked repository back to the original course repository once all four functions (`bfs`, `dfs`, `dijkstra`, and `kruskal`) are complete and tested.
+
+> **Important:** Make sure you only modify and commit **`algorithms.py`**. Do not edit `helpers.py`, `run.py`, or any file inside `web/`.
+
+---
+
 Remember: open and read **[`how-to-do.html`](how-to-do.html)** carefully before implementing the four functions in `algorithms.py`.
